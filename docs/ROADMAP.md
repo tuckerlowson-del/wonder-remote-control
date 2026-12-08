@@ -7,12 +7,20 @@
 - [x] Foreground media-projection service and persistent notification.
 - [x] GitHub Actions build pipeline for both APK variants.
 
-## Not yet implemented
-- [ ] Authenticated internet pairing and device registry.
-- [ ] WebRTC screen-video transport and TURN fallback.
-- [ ] Remote input (must be separately consented to and visibly enabled).
-- [ ] Explicit, per-session sharing flows for location, contacts, camera, and microphone.
-- [ ] Session audit log, revocation, key rotation, and security review.
-- [ ] Signed release builds and physical-device QA.
+## Phase 2 design
+- [x] Define trusted-device pairing without permanent blanket data access.
+- [x] Define Tailscale and standard-internet connection modes.
+- [x] Define visible, per-session consent requirements for screen, contacts, location, camera, microphone, files, and remote input.
+- [ ] Implement authenticated pairing and revocable device registry.
+- [ ] Implement Tailscale direct connection and standard-internet signalling.
+- [ ] Implement WebRTC screen-video transport and TURN fallback.
+- [ ] Implement per-session capability requests and sharing.
+- [ ] Implement session history, key rotation, security review, and physical-device QA.
 
-The initial UI intentionally does not claim to connect or stream. Do not distribute it as a finished remote-support product until the remaining items are implemented and tested.
+## Release requirements
+- [ ] Signed release builds.
+- [ ] Android 14+ device testing for permission and foreground-service behavior.
+- [ ] Verify disconnect, local stop, and device revocation.
+- [ ] Do not publish as a finished remote-support product until the remaining implementation and tests pass.
+
+The initial UI does not yet connect or stream. Phase 2 design is documented in docs/PHASE_2_DESIGN.md. Trusted pairing may reduce repeated identity setup; it must not bypass Android permissions or grant permanent access to private data.
