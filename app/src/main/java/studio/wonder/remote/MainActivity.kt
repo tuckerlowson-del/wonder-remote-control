@@ -31,12 +31,19 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    val enableBackground = { startForegroundService(Intent(this, PresenceService::class.java)) }
+                    val disableBackground = { stopService(Intent(this, PresenceService::class.java)) }
                     if (BuildConfig.APP_ROLE == "companion") CompanionHome(
                         onStartShare = {
                             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                             screenCapture.launch(manager.createScreenCaptureIntent())
-                        }
-                    ) else ControllerHome()
+                        },
+                        onEnableBackground = enableBackground,
+                        onDisableBackground = disableBackground
+                    ) else ControllerHome(
+                        onEnableBackground = enableBackground,
+                        onDisableBackground = disableBackground
+                    )
                 }
             }
         }
@@ -44,7 +51,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun CompanionHome(onStartShare: () -> Unit) {
+private fun CompanionHome(
+    onStartShare: () -> Unit,
+    onEnableBackground: () -> Unit,
+    onDisableBackground: () -> Unit
+) {
     val code = remember { Random.nextInt(100000, 999999).toString() }
     var approved by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -65,11 +76,23 @@ private fun CompanionHome(onStartShare: () -> Unit) {
             Text("Start screen sharing")
         }
         Text("Android will show its own screen-capture approval dialog. You can cancel it at any time.")
+        HorizontalDivider()
+        Text("Background availability", style = MaterialTheme.typography.titleMedium)
+        Text("Keep Companion running when you leave this screen or swipe the app away.")
+        Button(onClick = onEnableBackground, modifier = Modifier.fillMaxWidth()) {
+            Text("Enable background availability")
+        }
+        OutlinedButton(onClick = onDisableBackground, modifier = Modifier.fillMaxWidth()) {
+            Text("Stop background service")
+        }
     }
 }
 
 @Composable
-private fun ControllerHome() {
+private fun ControllerHome(
+    onEnableBackground: () -> Unit,
+    onDisableBackground: () -> Unit
+) {
     var code by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Wonder Controller", style = MaterialTheme.typography.headlineMedium)
@@ -77,5 +100,14 @@ private fun ControllerHome() {
         OutlinedTextField(value = code, onValueChange = { code = it.filter(Char::isDigit).take(6) }, label = { Text("6-digit pairing code") }, modifier = Modifier.fillMaxWidth())
         Button(onClick = {}, enabled = code.length == 6, modifier = Modifier.fillMaxWidth()) { Text("Connect") }
         Text("Secure internet pairing and live viewing are not connected in this initial source commit.")
+        HorizontalDivider()
+        Text("Background availability", style = MaterialTheme.typography.titleMedium)
+        Text("Keep Controller running when you leave this screen or swipe the app away.")
+        Button(onClick = onEnableBackground, modifier = Modifier.fillMaxWidth()) {
+            Text("Enable background availability")
+        }
+        OutlinedButton(onClick = onDisableBackground, modifier = Modifier.fillMaxWidth()) {
+            Text("Stop background service")
+        }
     }
 }
