@@ -21,6 +21,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build both APK variants
         run: gradle assembleControllerDebug assembleCompanionDebug
+      - name: Upload APKs for testing
+        if: startsWith(github.ref, 'refs/heads/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: wonder-remote-control-apks
+          path: |
+            app/build/outputs/apk/controller/**/*.apk
+            app/build/outputs/apk/companion/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
       - name: Prepare separate release APKs
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
