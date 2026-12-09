@@ -21,18 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build both APK variants
         run: gradle assembleControllerDebug assembleCompanionDebug
-      - name: Upload APKs for testing
-        if: startsWith(github.ref, 'refs/heads/')
-        uses: actions/upload-artifact@v4
-        with:
-          name: wonder-remote-control-apks
-          path: |
-            app/build/outputs/apk/controller/**/*.apk
-            app/build/outputs/apk/companion/**/*.apk
-          if-no-files-found: error
-          retention-days: 30
-      - name: Prepare separate release APKs
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Package both APKs into one download
         run: |
           mkdir -p release-assets
           controller="$(find app/build/outputs/apk/controller -type f -name '*.apk' -print -quit)"
@@ -41,12 +30,22 @@ jobs:
           test -n "$companion"
           cp "$controller" release-assets/Wonder-Remote-Control-Controller.apk
           cp "$companion" release-assets/Wonder-Remote-Control-Companion.apk
-      - name: Publish individual APK files to GitHub Releases
+          cd release-assets
+          zip -9 Wonder-Remote-Control-Complete.zip \
+            Wonder-Remote-Control-Controller.apk \
+            Wonder-Remote-Control-Companion.apk
+      - name: Upload combined package for testing
+        if: startsWith(github.ref, 'refs/heads/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wonder-Remote-Control-Complete
+          path: release-assets/Wonder-Remote-Control-Complete.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish combined package to GitHub Releases
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           prerelease: true
-          files: |
-            release-assets/Wonder-Remote-Control-Controller.apk
-            release-assets/Wonder-Remote-Control-Companion.apk
+          files: release-assets/Wonder-Remote-Control-Complete.zip
