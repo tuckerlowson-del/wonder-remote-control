@@ -31,8 +31,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    val enableBackground = { startForegroundService(Intent(this, PresenceService::class.java)) }
-                    val disableBackground = { stopService(Intent(this, PresenceService::class.java)) }
+                    val enableBackground: () -> Unit = { startForegroundService(Intent(this, PresenceService::class.java)); Unit }
+                    val disableBackground: () -> Unit = { stopService(Intent(this, PresenceService::class.java)); Unit }
                     if (BuildConfig.APP_ROLE == "companion") CompanionHome(
                         onStartShare = {
                             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
